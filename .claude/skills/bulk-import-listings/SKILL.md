@@ -37,7 +37,7 @@ Some batches include an explicit `include: true/false` field per row — this is
 Judgment calls that still warrant an `AskUserQuestion` (these are about the *data itself* being unusable or ambiguous, not about whether it's been "verified enough"):
 - A genuine contradiction between two structured fields that makes it unclear what to actually store (e.g. `days_times` describing an implausible overnight span that conflicts with another field's stated hours, or `days_times` populated with specific values while another field says none could be confirmed at all — a straight either/or, not a "maybe double check this" caveat).
 - Re-submission of a listing that appears to already exist in the DB (see the duplicate check below) — update vs. duplicate is a real decision, not a confidence caveat.
-- A row genuinely missing data needed to construct a valid DB row (no address/coordinates at all, no surface type, etc).
+- A row genuinely missing data needed to construct a valid DB row (no address or coordinates at all, no surface type, etc).
 
 Batch any such judgment calls into one `AskUserQuestion` call rather than asking one at a time.
 
@@ -62,8 +62,8 @@ The scraping agent's output format has varied between batches — don't assume a
 For each row, in this order:
 1. **Decode `google_maps_url`** — this is a link Robert enters/verifies by hand and is the most trustworthy location signal available. Resolve short links (`maps.app.goo.gl`, `goo.gl`) by following the redirect, then extract coordinates the same way `src/lib/listings/googleMapsUrl.ts`'s `decodeGoogleMapsUrl` does: prefer the `!3d{lat}!4d{lng}` place-pin pattern, fall back to the `@lat,lng,zoom` viewport-center pattern.
 2. If the xlsx/JSON already has explicit `lat`/`lng` columns filled in (not always the case), those take priority when there's no Maps link — they mean the scraping agent already resolved coordinates itself.
-3. **Missing/empty `google_maps_url` (and no explicit lat/lng): stop and ask Robert before importing that row.** Ideally every row has a Maps link — a missing one means the location signal is weaker (Nominatim address-search results can land on the wrong building, especially with suite numbers or ambiguous addresses). Surface these rows with `AskUserQuestion` (batched with any other judgment calls for the ticket) rather than silently falling back to forward-geocoding `submitted_address`. Only forward-geocode if Robert explicitly approves it for that row.
-4. If Robert approves forward-geocoding, strip suite/unit numbers (e.g. `#110`) if the plain address-only geocode fails — Nominatim frequently can't resolve street+suite combos.
+3. **Missing/empty `google_maps_url` (and no explicit lat/lng): forward-geocode `submitted_address` without asking.** Robert gave standing approval on 2026-12-13 for rows that have a street address. Nominatim can return a confident but wrong match, so check every result: the returned ZIP, city, state and house number must agree with the submitted address. (`225 Morris Blvd, Jersey City 07302` once resolved to Stafford Township 08050.) If it does not agree, try an existing listing at the same address or an alternate street name, and ask Robert only if nothing matches. Report which rows were geocoded and any weak matches.
+4. When geocoding, strip suite/unit numbers (e.g. `#110`) if the address-only lookup fails - Nominatim frequently can't resolve street+suite combos.
 
 ## Check for an existing listing before inserting
 
