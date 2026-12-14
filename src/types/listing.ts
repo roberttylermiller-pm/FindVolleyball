@@ -85,7 +85,12 @@ export type NewListing = Omit<
   | 'listing_kind'
   | 'start_date'
   | 'end_date'
+  | 'submitted_address'
+  | 'google_maps_url'
 > & {
+  // Nullable columns that seeded listings don't have.
+  submitted_address?: string | null;
+  google_maps_url?: string | null;
   status?: ListingStatus;
   // All have DB-level defaults (listing_kind defaults to 'recurring',
   // the dates are nullable) — optional here for the same reason status
