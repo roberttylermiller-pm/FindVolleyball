@@ -9,8 +9,11 @@ function parseDateOnly(value: string): Date {
 
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
 
-export function formatDateRange(startDate: string, endDate: string): string {
+// endDate is null for leagues whose organizer only publishes a start date.
+export function formatDateRange(startDate: string, endDate: string | null): string {
   const start = parseDateOnly(startDate);
+  if (!endDate) return `Starts ${start.toLocaleDateString('en-US', DATE_FORMAT)}`;
+
   const end = parseDateOnly(endDate);
 
   if (startDate === endDate) {

@@ -21,7 +21,7 @@ export function buildListingPopupContent(listing: Listing): HTMLElement {
 
   const title = listing.name ?? `${formatListingTypeLabel(listing.type).toLowerCase()} volleyball`;
   const schedule =
-    listing.start_date && listing.end_date
+    listing.start_date && (listing.end_date || listing.days_times.length === 0)
       ? formatDateRange(listing.start_date, listing.end_date)
       : listing.days_times.length > 0
         ? listing.days_times.map(formatDayTime).join(', ')
