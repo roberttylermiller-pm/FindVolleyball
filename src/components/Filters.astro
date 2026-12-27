@@ -17,6 +17,7 @@
     <label class="chip"><input type="checkbox" name="kind" value="recurring" checked /><span>Meetup</span></label>
     <label class="chip"><input type="checkbox" name="kind" value="tournament" checked /><span>Tournament</span></label>
     <label class="chip"><input type="checkbox" name="kind" value="league" checked /><span>League</span></label>
+    <label class="chip"><input type="checkbox" name="kind" value="game" checked /><span>Spectate</span></label>
   </fieldset>
   <div class="filters-divider"></div>
   <fieldset>
@@ -119,6 +120,24 @@
 
     .clear-all:hover {
       color: white;
+    }
+  }
+
+  /* Phones: one filter group per row. Left to wrap freely, the chips
+     broke mid-group and left dividers dangling at line ends. */
+  @media (max-width: 480px) {
+    .filters {
+      max-width: none;
+
+      .filters-divider {
+        flex-basis: 100%;
+        height: 0;
+        background: none;
+      }
+
+      .chip {
+        padding: 0.3rem 0.5rem;
+      }
     }
   }
 </style>

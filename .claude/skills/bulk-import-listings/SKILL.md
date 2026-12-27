@@ -49,6 +49,10 @@ The scraping agent's output format has varied between batches — don't assume a
 - Field types vary too — `signup_required` may be a real boolean or the literal string `"true"`/`"false"`; `cost` may be `null`, `""` (empty string), or `"unknown"` — all three mean "unspecified," normalize to `null` per the rule above.
 - `google_maps_url` may be an empty string rather than absent — treat both the same as "no link."
 
+## Spectator games (`listing_kind: "game"`)
+
+Pro and college matches to watch. One row per match: `name` like "LOVB Los Angeles vs LOVB Houston", `start_date` = `end_date` = match date, `days_times` = one entry with that date's weekday and the venue-local `start_time`, `cost` `paid` unless free entry is stated, `external_link` = ticket page, lat/lng of the arena.
+
 ## Field normalizations (apply silently, no need to ask)
 
 - `type: "sand"` → our schema's surface enum is `indoor | grass | beach`; map `sand` to `beach`.

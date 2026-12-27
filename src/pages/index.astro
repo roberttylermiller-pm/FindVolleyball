@@ -204,6 +204,13 @@ import Toast from '../components/Toast.astro';
     .filters-panel {
       width: 100%;
     }
+
+    /* Text labels alone leave the search box enough room to show its
+       placeholder. */
+    .filters-toggle svg,
+    .list-toggle svg {
+      display: none;
+    }
   }
 </style>
 

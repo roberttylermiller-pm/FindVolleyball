@@ -11,7 +11,7 @@ const COST_TYPES = new Set(['free', 'paid']);
 const VISIBILITIES = new Set(['public', 'private']);
 const SKILL_LEVELS = new Set(['C', 'B', 'BB', 'A', 'AA']);
 const DAYS = new Set(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']);
-const LISTING_KINDS = new Set(['recurring', 'tournament', 'league']);
+const LISTING_KINDS = new Set(['recurring', 'tournament', 'league', 'game']);
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 function isValidDaysTimes(value: unknown): value is DayTime[] {

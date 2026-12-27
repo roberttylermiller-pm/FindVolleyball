@@ -7,6 +7,7 @@ const KIND_LABELS: Record<ListingKind, string> = {
   recurring: 'Meetup',
   tournament: 'Tournament',
   league: 'League',
+  game: 'Spectate',
 };
 
 export function formatListingKindLabel(kind: ListingKind): string {

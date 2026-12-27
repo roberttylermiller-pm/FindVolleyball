@@ -17,6 +17,7 @@ export function buildExternalLinkHref(value: string): string {
 const LINK_LABEL_BY_KIND: Record<string, string> = {
   tournament: 'View this tournament',
   league: 'View this league',
+  game: 'Get tickets',
 };
 
 export function getExternalLinkLabel(value: string, listingKind: string = 'recurring'): string {

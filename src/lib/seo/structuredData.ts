@@ -29,6 +29,24 @@ export function buildListingStructuredData(listing: Listing, url: string) {
       closes: dt.end_time,
     }));
 
+  // A game is a dated event at a venue, not a place with opening hours.
+  if (listing.listing_kind === 'game') {
+    const time = listing.days_times[0]?.start_time;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'SportsEvent',
+      name: listing.name,
+      url,
+      startDate: time ? `${listing.start_date}T${time}` : listing.start_date,
+      location: {
+        '@type': 'Place',
+        name: listing.address ?? listing.city,
+        address,
+        geo: { '@type': 'GeoCoordinates', latitude: listing.lat, longitude: listing.lng },
+      },
+    };
+  }
+
   return {
     '@context': 'https://schema.org',
     '@type': 'SportsActivityLocation',

@@ -22,6 +22,7 @@ const DAYS: Array<{ value: string; label: string }> = [
         <button type="button" class="admin-tab" data-kind="recurring" role="tab" aria-selected="true">Recurring</button>
         <button type="button" class="admin-tab" data-kind="tournament" role="tab" aria-selected="false">Tournament</button>
         <button type="button" class="admin-tab" data-kind="league" role="tab" aria-selected="false">League</button>
+        <button type="button" class="admin-tab" data-kind="game" role="tab" aria-selected="false">Spectate</button>
         <button type="button" class="admin-tab" data-kind="logs" role="tab" aria-selected="false">Logs</button>
       </div>
 
@@ -130,7 +131,18 @@ const DAYS: Array<{ value: string; label: string }> = [
           <label><input type="radio" name="listing_kind" value="recurring" /> Recurring</label>
           <label><input type="radio" name="listing_kind" value="tournament" /> Tournament</label>
           <label><input type="radio" name="listing_kind" value="league" /> League</label>
+          <label><input type="radio" name="listing_kind" value="game" /> Spectate</label>
         </fieldset>
+        <div class="field-row kind-conditional" data-kind-show="game">
+          <label>
+            Game date
+            <input type="date" name="game_date" />
+          </label>
+          <label>
+            Start time (venue local)
+            <input type="time" name="game_time" />
+          </label>
+        </div>
         <div class="field-row kind-conditional" data-kind-show="tournament,league">
           <label>
             Start date
@@ -709,9 +721,13 @@ const DAYS: Array<{ value: string; label: string }> = [
   import { supabase } from '../../lib/supabase/client';
   import { formatListingTypeLabel } from '../../lib/listings/typeLabel';
   import { formatDateRange } from '../../lib/listings/formatDateRange';
+  import { dayOfDate, formatSchedule } from '../../lib/listings/schedule';
   import type { DayTime, Listing as FullListing } from '../../types/listing';
 
   function tournamentDateLine(listing: FullListing): string {
+    if (listing.listing_kind === 'game') {
+      return `<div class="listing-submitted-address">🎟️ ${formatSchedule(listing)}</div>`;
+    }
     if (!listing.start_date || !listing.end_date) return '';
     const emoji = listing.listing_kind === 'league' ? '🏟️' : '🏆';
     return `<div class="listing-submitted-address">${emoji} ${formatDateRange(listing.start_date, listing.end_date)}</div>`;
@@ -1177,6 +1193,8 @@ const DAYS: Array<{ value: string; label: string }> = [
     applyKindVisibility(listing.listing_kind);
     (editForm.elements.namedItem('start_date') as HTMLInputElement).value = listing.start_date ?? '';
     (editForm.elements.namedItem('end_date') as HTMLInputElement).value = listing.end_date ?? '';
+    (editForm.elements.namedItem('game_date') as HTMLInputElement).value = listing.start_date ?? '';
+    (editForm.elements.namedItem('game_time') as HTMLInputElement).value = listing.days_times[0]?.start_time ?? '';
     (editForm.elements.namedItem('lat') as HTMLInputElement).value = String(listing.lat);
     (editForm.elements.namedItem('lng') as HTMLInputElement).value = String(listing.lng);
     (editForm.elements.namedItem('submitted_address') as HTMLInputElement).value = listing.submitted_address ?? '';
@@ -1289,6 +1307,17 @@ const DAYS: Array<{ value: string; label: string }> = [
       end_time: (formData.get(`end_${day}`) as string) || null,
     }));
 
+    // A game is one day: both dates are that day, and its weekday is
+    // derived from it so the public Day filter stays correct.
+    const gameDate = listingKind === 'game' ? (formData.get('game_date') as string) : '';
+    if (listingKind === 'game' && !gameDate) {
+      if (editMessage) editMessage.textContent = 'A game needs a date.';
+      return;
+    }
+    const gameDaysTimes: DayTime[] = gameDate
+      ? [{ day: dayOfDate(gameDate), start_time: (formData.get('game_time') as string) || null, end_time: null }]
+      : [];
+
     const payload = {
       name: (formData.get('name') as string) || null,
       type: formData.get('type'),
@@ -1299,8 +1328,8 @@ const DAYS: Array<{ value: string; label: string }> = [
       // trusted from the form directly — switching the Kind radio hides
       // a group without clearing its inputs, so a stale value left over
       // from before the switch could otherwise still get saved.
-      start_date: isDatedListing ? (formData.get('start_date') as string) || null : null,
-      end_date: isDatedListing ? (formData.get('end_date') as string) || null : null,
+      start_date: gameDate || (isDatedListing ? (formData.get('start_date') as string) || null : null),
+      end_date: gameDate || (isDatedListing ? (formData.get('end_date') as string) || null : null),
       lat: Number(formData.get('lat')),
       lng: Number(formData.get('lng')),
       submitted_address: (formData.get('submitted_address') as string) || null,
@@ -1308,7 +1337,7 @@ const DAYS: Array<{ value: string; label: string }> = [
       google_maps_url: (formData.get('google_maps_url') as string) || null,
       city: (formData.get('city') as string) || null,
       neighborhood: (formData.get('neighborhood') as string) || null,
-      days_times: isTournament ? [] : daysTimes,
+      days_times: gameDate ? gameDaysTimes : isTournament ? [] : daysTimes,
       signup_required: signupRequired === '' ? null : signupRequired === 'yes',
       equipment_supplied: listingKind === 'recurring' ? (equipmentSupplied === '' ? null : equipmentSupplied === 'yes') : null,
       team_required: listingKind === 'recurring' ? (teamRequired === '' ? null : teamRequired === 'yes') : null,

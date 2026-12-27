@@ -29,6 +29,7 @@ export const KIND_EMOJI: Record<ListingKind, string> = {
   recurring: '🏐',
   tournament: '🏆',
   league: '🏟️',
+  game: '🎟️',
 };
 
 export function createVolleyballIcon(type: ListingType, kind: ListingKind = 'recurring'): L.DivIcon {

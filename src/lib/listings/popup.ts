@@ -1,5 +1,4 @@
-import { formatDayTime } from './formatDayTime';
-import { formatDateRange } from './formatDateRange';
+import { formatSchedule } from './schedule';
 import { formatListingActivityLabel } from './activityLabel';
 import { capitalize } from '../text';
 import { formatListingTypeLabel } from './typeLabel';
@@ -20,12 +19,9 @@ export function buildListingPopupContent(listing: Listing): HTMLElement {
   container.className = 'listing-popup';
 
   const title = listing.name ?? `${formatListingTypeLabel(listing.type).toLowerCase()} volleyball`;
-  const schedule =
-    listing.start_date && (listing.end_date || listing.days_times.length === 0)
-      ? formatDateRange(listing.start_date, listing.end_date)
-      : listing.days_times.length > 0
-        ? listing.days_times.map(formatDayTime).join(', ')
-        : null;
+  const schedule = formatSchedule(listing);
+  // A scheduled match needs no "Public/Private" or "Still happening?" prompt.
+  const isGame = listing.listing_kind === 'game';
 
   container.innerHTML = `
     ${listing.photo_url ? `<img class="popup-photo" src="${listing.photo_url}" alt="${title}" />` : ''}
@@ -43,7 +39,7 @@ export function buildListingPopupContent(listing: Listing): HTMLElement {
         ? `<a class="popup-address" href="${buildMapsHref(listing)}" target="_blank" rel="noopener noreferrer">📍 ${formatAddressDisplay(listing)}</a>`
         : ''
     }
-    <div class="popup-meta">${formatListingTypeLabel(listing.type)} &middot; ${listing.cost ? capitalize(listing.cost) : 'Cost unknown'} &middot; ${formatVisibilityLabel(listing.visibility)}</div>
+    <div class="popup-meta">${formatListingTypeLabel(listing.type)} &middot; ${listing.cost ? capitalize(listing.cost) : 'Cost unknown'} ${isGame ? '' : `&middot; ${formatVisibilityLabel(listing.visibility)}`}</div>
     ${schedule ? `<div class="popup-row"><span class="popup-label">When</span>${schedule}</div>` : ''}
     ${
       // Tournaments/leagues always require signup to play in — showing
@@ -63,12 +59,16 @@ export function buildListingPopupContent(listing: Listing): HTMLElement {
         ? `<a class="popup-link" href="${buildExternalLinkHref(listing.external_link)}"${isEmailAddress(listing.external_link) ? '' : ' target="_blank" rel="noopener noreferrer"'}>${getExternalLinkLabel(listing.external_link, listing.listing_kind)}${isEmailAddress(listing.external_link) ? '' : ' ↗'}</a>`
         : ''
     }
-    <div class="popup-votes">
+    ${
+      isGame
+        ? ''
+        : `<div class="popup-votes">
       <span>Still happening?</span>
       <button type="button" class="popup-vote-up" aria-label="Still active">👍</button>
       <button type="button" class="popup-vote-down" aria-label="No longer active">👎</button>
       <span class="popup-vote-message"></span>
-    </div>
+    </div>`
+    }
     <div class="popup-activity-date">${formatListingActivityLabel(listing.created_at, listing.updated_at)}</div>
     <button type="button" class="popup-report-toggle">Report an issue</button>
     <form class="popup-report-form" hidden>

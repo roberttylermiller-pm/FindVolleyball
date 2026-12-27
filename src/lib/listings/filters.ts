@@ -14,7 +14,7 @@ export function defaultListingFilters(): ListingFilters {
     types: new Set(['indoor', 'grass', 'beach']),
     costs: new Set(['free', 'paid']),
     days: new Set(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']),
-    kinds: new Set(['recurring', 'tournament', 'league']),
+    kinds: new Set(['recurring', 'tournament', 'league', 'game']),
   };
 }
 

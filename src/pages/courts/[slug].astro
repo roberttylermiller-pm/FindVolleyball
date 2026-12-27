@@ -2,8 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { supabase } from '../../lib/supabase/client';
 import { buildCourtMetadata } from '../../lib/seo/courtMetadata';
-import { formatDayTime } from '../../lib/listings/formatDayTime';
-import { formatDateRange } from '../../lib/listings/formatDateRange';
+import { formatSchedule } from '../../lib/listings/schedule';
 import { formatListingActivityLabel } from '../../lib/listings/activityLabel';
 import { capitalize } from '../../lib/text';
 import { formatListingTypeLabel } from '../../lib/listings/typeLabel';
@@ -34,12 +33,20 @@ if (error || !data) {
 }
 
 const listing = data as Listing;
+const isGame = listing.listing_kind === 'game';
+const schedule = formatSchedule(listing);
 
-const { title, description } = buildCourtMetadata({
-  type: listing.type,
-  city: listing.city ?? '',
-  neighborhood: listing.neighborhood,
-});
+// The court title ("Where to Play ...") is wrong for a match you watch.
+const { title, description } = isGame
+  ? {
+      title: `${listing.name} - ${schedule} | FindVolleyball`,
+      description: `Watch ${listing.name} in ${listing.city} on ${schedule}. Venue, start time and tickets.`,
+    }
+  : buildCourtMetadata({
+      type: listing.type,
+      city: listing.city ?? '',
+      neighborhood: listing.neighborhood,
+    });
 
 const structuredData = buildListingStructuredData(listing, Astro.url.href);
 ---
@@ -64,20 +71,17 @@ const structuredData = buildListingStructuredData(listing, Astro.url.href);
       <dd>{formatListingTypeLabel(listing.type)}</dd>
       <dt>Cost</dt>
       <dd>{listing.cost ? capitalize(listing.cost) : 'Unknown'}</dd>
-      <dt>Visibility</dt>
-      <dd>{formatVisibilityLabel(listing.visibility)}</dd>
-      {listing.start_date && (listing.end_date || listing.days_times.length === 0) ? (
+      {!isGame && (
         <>
-          <dt>Dates</dt>
-          <dd>{formatDateRange(listing.start_date, listing.end_date)}</dd>
+          <dt>Visibility</dt>
+          <dd>{formatVisibilityLabel(listing.visibility)}</dd>
         </>
-      ) : (
-        listing.days_times.length > 0 && (
-          <>
-            <dt>Days & Times</dt>
-            <dd>{listing.days_times.map(formatDayTime).join(', ')}</dd>
-          </>
-        )
+      )}
+      {schedule && (
+        <>
+          <dt>{isGame ? 'When' : listing.start_date && (listing.end_date || listing.days_times.length === 0) ? 'Dates' : 'Days & Times'}</dt>
+          <dd>{schedule}</dd>
+        </>
       )}
       {listing.listing_kind === 'recurring' && (
         <>
@@ -123,15 +127,17 @@ const structuredData = buildListingStructuredData(listing, Astro.url.href);
       </p>
     )}
 
-    <section class="vote-section">
-      <p>Still happening?</p>
-      <div class="vote-buttons">
-        <button type="button" id="vote-up" aria-label="Still active">👍</button>
-        <button type="button" id="vote-down" aria-label="No longer active">👎</button>
-      </div>
-      <p id="vote-message" role="status"></p>
-      <p class="activity-date">{formatListingActivityLabel(listing.created_at, listing.updated_at)}</p>
-    </section>
+    {!isGame && (
+      <section class="vote-section">
+        <p>Still happening?</p>
+        <div class="vote-buttons">
+          <button type="button" id="vote-up" aria-label="Still active">👍</button>
+          <button type="button" id="vote-down" aria-label="No longer active">👎</button>
+        </div>
+        <p id="vote-message" role="status"></p>
+        <p class="activity-date">{formatListingActivityLabel(listing.created_at, listing.updated_at)}</p>
+      </section>
+    )}
 
     <section class="report-section">
       <button type="button" id="report-toggle">Report an issue with this listing</button>

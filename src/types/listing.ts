@@ -6,7 +6,7 @@ export type Visibility = 'public' | 'private';
 export type DayOfWeek = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
 // 'league' isn't submittable yet (ROB-116) but is already a valid DB
 // value — see the listing_kind migration for why.
-export type ListingKind = 'recurring' | 'tournament' | 'league';
+export type ListingKind = 'recurring' | 'tournament' | 'league' | 'game';
 
 export interface DayTime {
   day: DayOfWeek;
@@ -18,8 +18,8 @@ export interface Listing {
   id: string;
   listing_kind: ListingKind;
   type: ListingType;
-  // Only set when listing_kind is 'tournament' — a date range instead
-  // of the weekly days_times a recurring meetup uses.
+  // Set for tournaments, leagues and games. A game is one day, so both
+  // dates are the same and days_times holds its weekday and start time.
   start_date: string | null;
   end_date: string | null;
   // Null means "not specified" — some real-world listings genuinely
