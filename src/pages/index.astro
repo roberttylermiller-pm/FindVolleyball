@@ -4,6 +4,7 @@ import Map from '../components/Map.astro';
 import Filters from '../components/Filters.astro';
 import ListView from '../components/ListView.astro';
 import LocationSearch from '../components/LocationSearch.astro';
+import ModeSwitch from '../components/ModeSwitch.astro';
 import IntroStrip from '../components/IntroStrip.astro';
 import AnnouncementModal from '../components/AnnouncementModal.astro';
 import Toast from '../components/Toast.astro';
@@ -53,6 +54,7 @@ import Toast from '../components/Toast.astro';
           <span class="toggle-label">List</span>
         </button>
       </div>
+      <ModeSwitch />
       <div id="filters-panel" class="filters-panel">
         <Filters />
       </div>
@@ -262,9 +264,12 @@ import Toast from '../components/Toast.astro';
 
   const filtersCount = document.querySelector<HTMLSpanElement>('#filters-count');
   window.addEventListener(LISTING_FILTERS_EVENT, (event) => {
-    const { types, costs, days, kinds, levels, leagues } = (event as CustomEvent<ListingFilters>).detail;
-    // Days count once: they're one choice, "when".
-    const count = [types, costs, kinds, levels, leagues].reduce((sum, set) => sum + set.size, days.size ? 1 : 0);
+    const { mode, types, costs, days, kinds, levels, leagues, when } = (event as CustomEvent<ListingFilters>).detail;
+    // Only the current mode's picks are filtering. Days and the date window
+    // count once each: they're one choice, "when".
+    const [sets, hasWhen] =
+      mode === 'play' ? [[types, costs, kinds], days.size > 0] : [[levels, leagues], when !== 'all'];
+    const count = sets.reduce((sum, set) => sum + set.size, hasWhen ? 1 : 0);
     if (!filtersCount) return;
     filtersCount.textContent = String(count);
     filtersCount.hidden = count === 0;

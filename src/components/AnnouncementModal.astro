@@ -8,7 +8,7 @@
     <button class="announcement-close" aria-label="Close" value="close">✕</button>
     <span class="announcement-tag">New</span>
     <h2 id="announcement-title">Go watch some volleyball</h2>
-    <p>Pro (LOVB and MLV) and college matches are now on the map, with dates, start times and ticket links.</p>
+    <p>Pro (LOVB and MLV) and college matches are now on the map, with dates, start times and ticket links. Switch between Play and Watch any time.</p>
     <button class="announcement-primary" value="show" autofocus>Show me games</button>
     <button class="announcement-secondary" value="close">Not now</button>
   </form>
@@ -119,9 +119,7 @@
     localStorage.setItem(STORAGE_KEY, 'true');
     if (dialog.returnValue !== 'show') return;
 
-    // Pick only the Spectate chip, as if the visitor had.
-    const chips = [...document.querySelectorAll<HTMLInputElement>('.filters input[name="kind"]')];
-    for (const chip of chips) chip.checked = chip.value === 'game';
-    chips[0]?.dispatchEvent(new Event('change', { bubbles: true }));
+    // Flip to Watch, as if the visitor had.
+    document.querySelector<HTMLInputElement>('input[name="mode"][value="watch"]')?.click();
   });
 </script>

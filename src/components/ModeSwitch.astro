@@ -1,0 +1,57 @@
+<!-- Filters.astro reads these radios and owns what they do. -->
+<div class="mode-switch" role="radiogroup" aria-label="What are you looking for?">
+  <label><input type="radio" name="mode" value="play" autocomplete="off" checked /><span>Play</span></label>
+  <label><input type="radio" name="mode" value="watch" autocomplete="off" /><span>Watch</span></label>
+</div>
+
+<style>
+  .mode-switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    background: white;
+    border-radius: var(--radius-sharp);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+
+    label {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    input {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+    }
+
+    span {
+      display: block;
+      min-width: 5.5rem;
+      padding: 0.4rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #444;
+      border-radius: var(--radius-sharp);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    label:hover span {
+      background: #f0f0f0;
+    }
+
+    input:checked + span {
+      color: white;
+      background: #1a1a1a;
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid var(--color-accent);
+    }
+  }
+</style>

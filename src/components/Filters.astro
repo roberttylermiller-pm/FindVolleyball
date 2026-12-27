@@ -1,34 +1,14 @@
 <div class="filters">
-  <fieldset class="row ">
+  <fieldset class="row" data-mode="play">
     <legend>Show</legend>
     <span class="row-label" aria-hidden="true">Show</span>
     <div class="row-chips">
       <label class="chip"><input type="checkbox" name="kind" value="recurring" autocomplete="off" /><span>Meetup</span></label>
       <label class="chip"><input type="checkbox" name="kind" value="tournament" autocomplete="off" /><span>Tournament</span></label>
       <label class="chip"><input type="checkbox" name="kind" value="league" autocomplete="off" /><span>League</span></label>
-      <label class="chip"><input type="checkbox" name="kind" value="game" autocomplete="off" /><span>Spectate</span></label>
     </div>
   </fieldset>
-  <!-- Branches out of the Spectate chip. -->
-  <div class="branch" data-branch="spectate" hidden>
-    <fieldset class="row ">
-      <legend>Level</legend>
-      <span class="row-label" aria-hidden="true">Level</span>
-      <div class="row-chips">
-        <label class="chip"><input type="checkbox" name="level" value="pro" autocomplete="off" /><span>Pro</span></label>
-        <label class="chip"><input type="checkbox" name="level" value="college" autocomplete="off" /><span>College</span></label>
-      </div>
-    </fieldset>
-    <fieldset class="row " data-branch="pro" hidden>
-      <legend>League</legend>
-      <span class="row-label" aria-hidden="true">League</span>
-      <div class="row-chips">
-        <label class="chip"><input type="checkbox" name="league" value="lovb" autocomplete="off" /><span>LOVB</span></label>
-        <label class="chip"><input type="checkbox" name="league" value="mlv" autocomplete="off" /><span>MLV</span></label>
-      </div>
-    </fieldset>
-  </div>
-  <fieldset class="row " data-play-only>
+  <fieldset class="row" data-mode="play">
     <legend>Court</legend>
     <span class="row-label" aria-hidden="true">Court</span>
     <div class="row-chips">
@@ -37,7 +17,7 @@
       <label class="chip"><input type="checkbox" name="type" value="beach" autocomplete="off" /><span>Sand</span></label>
     </div>
   </fieldset>
-  <fieldset class="row " data-play-only>
+  <fieldset class="row" data-mode="play">
     <legend>Cost</legend>
     <span class="row-label" aria-hidden="true">Cost</span>
     <div class="row-chips">
@@ -45,23 +25,53 @@
       <label class="chip"><input type="checkbox" name="cost" value="paid" autocomplete="off" /><span>Paid</span></label>
     </div>
   </fieldset>
-  <div class="row">
+  <div class="row" data-mode="play">
     <span class="row-label" aria-hidden="true">When</span>
     <div class="row-chips">
       <button type="button" class="days-toggle" aria-expanded="false" aria-controls="filters-days">Any day</button>
     </div>
   </div>
-  <fieldset class="row days" id="filters-days" hidden>
-    <legend>Days</legend>
-    <span class="row-label" aria-hidden="true">Days</span>
+  <div data-mode="play">
+    <fieldset class="row days" id="filters-days" hidden>
+      <legend>Days</legend>
+      <span class="row-label" aria-hidden="true">Days</span>
+      <div class="row-chips">
+        <label class="chip"><input type="checkbox" name="day" value="sun" autocomplete="off" /><span>Sun</span></label>
+        <label class="chip"><input type="checkbox" name="day" value="mon" autocomplete="off" /><span>Mon</span></label>
+        <label class="chip"><input type="checkbox" name="day" value="tue" autocomplete="off" /><span>Tue</span></label>
+        <label class="chip"><input type="checkbox" name="day" value="wed" autocomplete="off" /><span>Wed</span></label>
+        <label class="chip"><input type="checkbox" name="day" value="thu" autocomplete="off" /><span>Thu</span></label>
+        <label class="chip"><input type="checkbox" name="day" value="fri" autocomplete="off" /><span>Fri</span></label>
+        <label class="chip"><input type="checkbox" name="day" value="sat" autocomplete="off" /><span>Sat</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <fieldset class="row" data-mode="watch" hidden>
+    <legend>Level</legend>
+    <span class="row-label" aria-hidden="true">Level</span>
     <div class="row-chips">
-      <label class="chip"><input type="checkbox" name="day" value="sun" autocomplete="off" /><span>Sun</span></label>
-      <label class="chip"><input type="checkbox" name="day" value="mon" autocomplete="off" /><span>Mon</span></label>
-      <label class="chip"><input type="checkbox" name="day" value="tue" autocomplete="off" /><span>Tue</span></label>
-      <label class="chip"><input type="checkbox" name="day" value="wed" autocomplete="off" /><span>Wed</span></label>
-      <label class="chip"><input type="checkbox" name="day" value="thu" autocomplete="off" /><span>Thu</span></label>
-      <label class="chip"><input type="checkbox" name="day" value="fri" autocomplete="off" /><span>Fri</span></label>
-      <label class="chip"><input type="checkbox" name="day" value="sat" autocomplete="off" /><span>Sat</span></label>
+      <label class="chip"><input type="checkbox" name="level" value="pro" autocomplete="off" /><span>Pro</span></label>
+      <label class="chip"><input type="checkbox" name="level" value="college" autocomplete="off" /><span>College</span></label>
+    </div>
+  </fieldset>
+  <!-- Branches out of the Pro chip. -->
+  <div class="branch" data-branch="pro" hidden>
+    <fieldset class="row">
+      <legend>League</legend>
+      <span class="row-label" aria-hidden="true">League</span>
+      <div class="row-chips">
+        <label class="chip"><input type="checkbox" name="league" value="lovb" autocomplete="off" /><span>LOVB</span></label>
+        <label class="chip"><input type="checkbox" name="league" value="mlv" autocomplete="off" /><span>MLV</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <fieldset class="row" data-mode="watch" hidden>
+    <legend>When</legend>
+    <span class="row-label" aria-hidden="true">When</span>
+    <div class="row-chips">
+      <label class="chip"><input type="radio" name="when" value="week" autocomplete="off" /><span>7 days</span></label>
+      <label class="chip"><input type="radio" name="when" value="month" autocomplete="off" /><span>30 days</span></label>
+      <label class="chip"><input type="radio" name="when" value="all" autocomplete="off" checked /><span>All upcoming</span></label>
     </div>
   </fieldset>
   <button type="button" id="filters-clear-all" class="clear-all" hidden>Reset filters</button>
@@ -257,42 +267,36 @@
 </style>
 
 <script>
-  import { LISTING_FILTERS_EVENT } from '../lib/listings/filters';
-  import type { ListingFilters } from '../lib/listings/filters';
+  import { LISTING_FILTERS_EVENT, MODE_STORAGE_KEY, readStoredMode } from '../lib/listings/filters';
+  import type { DateWindow, ListingFilters, Mode } from '../lib/listings/filters';
 
   const container = document.querySelector<HTMLDivElement>('.filters');
   const daysToggle = container?.querySelector<HTMLButtonElement>('.days-toggle');
   const daysRow = container?.querySelector<HTMLFieldSetElement>('.days');
   const resetButton = container?.querySelector<HTMLButtonElement>('#filters-clear-all');
+  // The Play / Watch switch lives outside the panel (ModeSwitch.astro).
+  const modeInputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="mode"]'));
 
   const inputs = (name: string) =>
     Array.from(container?.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`) ?? []);
   const picked = (name: string) => inputs(name).filter((input) => input.checked);
   const values = <T,>(name: string) => new Set(picked(name).map((input) => input.value)) as Set<T>;
-  const uncheck = (name: string) => inputs(name).forEach((input) => (input.checked = false));
   const show = (selector: string, visible: boolean) =>
     container?.querySelectorAll<HTMLElement>(selector).forEach((el) => (el.hidden = !visible));
 
-  // Keeps the panel showing only what applies to the current picks. A choice
-  // that gets hidden is also cleared, so nothing filters invisibly.
+  const currentMode = (): Mode => (modeInputs.find((input) => input.checked)?.value === 'watch' ? 'watch' : 'play');
+
+  // Each mode keeps its own picks, so switching back and forth loses nothing.
   function sync() {
-    const kinds = picked('kind').map((input) => input.value);
-    const spectating = kinds.includes('game');
-    const onlySpectating = spectating && kinds.length === 1;
+    const mode = currentMode();
+    show('[data-mode="play"]', mode === 'play');
+    show('[data-mode="watch"]', mode === 'watch');
 
-    show('[data-branch="spectate"]', spectating);
-    if (!spectating) uncheck('level');
-
+    // League only means something for pro matches. Clear it when Pro goes, so
+    // it can't keep filtering while hidden.
     const pro = picked('level').some((input) => input.value === 'pro');
-    show('[data-branch="pro"]', pro);
-    if (!pro) uncheck('league');
-
-    // Court and cost don't tell matches apart.
-    show('[data-play-only]', !onlySpectating);
-    if (onlySpectating) {
-      uncheck('type');
-      uncheck('cost');
-    }
+    if (!pro) inputs('league').forEach((input) => (input.checked = false));
+    show('[data-branch="pro"]', mode === 'watch' && pro);
 
     const days = picked('day').map((input) => input.parentElement?.textContent?.trim());
     if (daysToggle) {
@@ -300,23 +304,36 @@
       daysToggle.classList.toggle('active', days.length > 0);
     }
 
-    if (resetButton) resetButton.hidden = !container?.querySelector('input:checked');
+    const changed = Array.from(container?.querySelectorAll<HTMLInputElement>(`[data-mode="${mode}"] input, [data-branch] input`) ?? [])
+      .some((input) => input.checked !== input.defaultChecked);
+    if (resetButton) resetButton.hidden = !changed;
   }
 
   function apply() {
     sync();
     const detail: ListingFilters = {
+      mode: currentMode(),
       types: values('type'),
       costs: values('cost'),
       days: values('day'),
       kinds: values('kind'),
       levels: values('level'),
       leagues: values('league'),
+      when: (picked('when')[0]?.value ?? 'all') as DateWindow,
     };
     window.dispatchEvent(new CustomEvent<ListingFilters>(LISTING_FILTERS_EVENT, { detail }));
   }
 
   container?.addEventListener('change', apply);
+
+  for (const input of modeInputs) {
+    input.checked = input.value === readStoredMode();
+    input.addEventListener('change', () => {
+      sessionStorage.setItem(MODE_STORAGE_KEY, input.value);
+      apply();
+    });
+  }
+  sync();
 
   daysToggle?.addEventListener('click', () => {
     if (!daysRow) return;
@@ -325,7 +342,10 @@
   });
 
   resetButton?.addEventListener('click', () => {
-    container?.querySelectorAll<HTMLInputElement>('input').forEach((input) => (input.checked = false));
+    const mode = currentMode();
+    container
+      ?.querySelectorAll<HTMLInputElement>(`[data-mode="${mode}"] input, [data-branch] input`)
+      .forEach((input) => (input.checked = input.defaultChecked));
     apply();
   });
 </script>
