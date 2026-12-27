@@ -76,9 +76,10 @@ export function listingMatchesFilters(
   }
 
   // Unknown cost is treated as Free (ROB-87), because most such listings are
-  // free community sessions.
+  // free community sessions. Leagues are the exception: they charge unless
+  // they say otherwise.
   if (!allows(filters.types, listing.type) || !allows(filters.kinds, listing.listing_kind)) return false;
-  if (!allows(filters.costs, listing.cost ?? 'free')) return false;
+  if (!allows(filters.costs, listing.cost ?? (listing.listing_kind === 'league' ? 'paid' : 'free'))) return false;
 
   // A listing with no schedule entered at all isn't "wrong" for any day
   // filter - only hide it if it HAS days and none of them are picked.
