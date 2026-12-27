@@ -196,30 +196,15 @@ import logo from '../assets/logo.png';
       }
     }
 
-    /* On narrow phones, .header-secondary (About/Privacy/Terms, coffee,
-       Feedback) collapses behind the hamburger toggle by default
-       instead of always wrapping to a second row (ROB-120) — a smaller
-       screen was losing a meaningful chunk of map height to the header
-       before this. Add Listing and Sign in/up stay visible; only the
-       toggle itself appears at this width. Placed after the base rules
-       above (not interleaved with them) so these overrides reliably
-       win the cascade regardless of declaration order elsewhere. */
-    @media (max-width: 480px) {
+    /* Below the width where one row fits everything, .header-secondary
+       (About/Privacy/Terms, coffee, Feedback) collapses behind the
+       hamburger toggle instead of wrapping to a second row (ROB-120),
+       which cost the map a meaningful chunk of height. Placed after the
+       base rules above so these overrides reliably win the cascade. */
+    @media (max-width: 820px) {
       height: auto;
       padding: 0.6rem 1rem;
       row-gap: 0.4rem;
-
-      /* Logo image alone (still a link to home) — the "Find Volleyball"
-         wordmark was the difference between the brand and the primary
-         actions (Add Listing, Sign in/up, hamburger) fitting on one
-         row versus wrapping to two on a smaller phone. */
-      .brand-wordmark {
-        display: none;
-      }
-
-      .header-primary {
-        gap: 0.6rem;
-      }
 
       .header-secondary {
         flex-basis: 100%;
@@ -234,6 +219,19 @@ import logo from '../assets/logo.png';
 
       .header-menu-toggle {
         display: flex;
+      }
+    }
+
+    @media (max-width: 480px) {
+      /* Logo image alone (still a link to home) - the "Find Volleyball"
+         wordmark was the difference between fitting on one row and
+         wrapping to two on a smaller phone. */
+      .brand-wordmark {
+        display: none;
+      }
+
+      .header-primary {
+        gap: 0.6rem;
       }
     }
   }

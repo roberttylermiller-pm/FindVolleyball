@@ -137,6 +137,41 @@
     background: #d3b8f8;
   }
 
+  .list-card-matchup {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0 0.25rem;
+  }
+
+  .list-card-team {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1c1c1e;
+
+    img {
+      width: 3.5rem;
+      height: 3.5rem;
+      object-fit: contain;
+    }
+  }
+
+  .list-card-vs,
+  .list-card-venue {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    color: #888;
+  }
+
+  .list-card-venue {
+    text-align: center;
+  }
+
   .list-card-name {
     font-size: 0.9rem;
     line-height: 1.25;
@@ -183,6 +218,7 @@
   import { formatListingTypeLabel } from '../lib/listings/typeLabel';
   import { formatListingKindLabel } from '../lib/listings/kindLabel';
   import { formatSchedule } from '../lib/listings/schedule';
+  import { findMatchup, type Matchup } from '../lib/listings/teamLogos';
   import { TYPE_BADGES } from '../lib/map/volleyballIcon';
   import type { Listing } from '../types/listing';
 
@@ -191,6 +227,22 @@
 
   function escapeHtml(value: string): string {
     return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Pro matches lead with the two team logos instead of a text title.
+  function matchupCard(listing: Listing, { home, away }: Matchup, schedule: string): string {
+    const side = (team: Matchup['home']) =>
+      `<span class="list-card-team"><img src="${team.mark}" alt="" loading="lazy" />${team.short}</span>`;
+    const venue = [listing.address?.split(',')[0], listing.city].filter(Boolean).join(' · ');
+    return `
+    <button type="button" class="list-card" data-id="${listing.id}" data-kind="game" data-type="${listing.type}" data-slug="${escapeHtml(listing.slug ?? '')}">
+      <span class="list-card-head">
+        <span class="list-card-schedule">${escapeHtml(schedule)}</span>
+        <span class="list-card-kind">${formatListingKindLabel('game')}</span>
+      </span>
+      <span class="list-card-matchup">${side(home)}<span class="list-card-vs">vs</span>${side(away)}</span>
+      <span class="list-card-venue">${escapeHtml(venue)}</span>
+    </button>`;
   }
 
   function render(listings: Listing[]) {
@@ -214,6 +266,8 @@
       .map((listing) => {
         const name = listing.name ?? `${formatListingTypeLabel(listing.type).toLowerCase()} volleyball`;
         const schedule = formatSchedule(listing);
+        const matchup = listing.listing_kind === 'game' ? findMatchup(listing.name) : null;
+        if (matchup) return matchupCard(listing, matchup, schedule);
         return `
         <button type="button" class="list-card" data-id="${listing.id}" data-kind="${listing.listing_kind}" data-type="${listing.type}" data-slug="${escapeHtml(listing.slug ?? '')}">
           <div class="list-card-head">

@@ -1,4 +1,5 @@
 import { formatSchedule } from './schedule';
+import { findMatchup, matchupRow } from './teamLogos';
 import { formatListingActivityLabel } from './activityLabel';
 import { capitalize } from '../text';
 import { formatListingTypeLabel } from './typeLabel';
@@ -22,6 +23,7 @@ export function buildListingPopupContent(listing: Listing): HTMLElement {
   const schedule = formatSchedule(listing);
   // A scheduled match needs no "Public/Private" or "Still happening?" prompt.
   const isGame = listing.listing_kind === 'game';
+  const matchup = isGame ? findMatchup(listing.name) : null;
 
   container.innerHTML = `
     ${listing.photo_url ? `<img class="popup-photo" src="${listing.photo_url}" alt="${title}" />` : ''}
@@ -29,6 +31,7 @@ export function buildListingPopupContent(listing: Listing): HTMLElement {
       <strong class="popup-title">${title}</strong>
       <span class="popup-kind-badge popup-kind-${listing.listing_kind}">${formatListingKindLabel(listing.listing_kind)}</span>
     </div>
+    ${matchup ? matchupRow(matchup) : ''}
     ${
       listing.decayed
         ? '<div class="popup-decayed-notice">Not confirmed for a while - it may no longer be happening. Vote below if you know it still is.</div>'

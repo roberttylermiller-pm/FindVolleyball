@@ -1,4 +1,5 @@
 import { formatSchedule } from './schedule';
+import { findMatchup, matchupRow, wordmarkBanner } from './teamLogos';
 import { buildMapsHref } from './address';
 import { buildExternalLinkHref } from './externalLink';
 import { logExternalLinkClick } from '../analytics/logExternalLinkClick';
@@ -11,9 +12,13 @@ export function buildVenuePopupContent(games: Listing[]): HTMLElement {
   const [next] = games;
   const [venue, ...rest] = (next.address ?? next.city ?? 'Venue').split(', ');
 
+  // A home team's arena gets its wordmark across the top.
+  const home = findMatchup(next.name);
+
   const container = document.createElement('div');
   container.className = 'listing-popup';
   container.innerHTML = `
+    ${home ? wordmarkBanner(home) : ''}
     <div class="popup-title-row">
       <strong class="popup-title">${venue}</strong>
       <span class="popup-kind-badge popup-kind-game">Spectate</span>
@@ -22,13 +27,14 @@ export function buildVenuePopupContent(games: Listing[]): HTMLElement {
     <div class="popup-meta">${games.length} upcoming matches</div>
     <ul class="popup-matches">
       ${games
-        .map(
-          (game) => `<li data-id="${game.id}">
+        .map((game) => {
+          const matchup = findMatchup(game.name);
+          return `<li data-id="${game.id}">
         <span class="popup-match-when">${formatSchedule(game)}</span>
-        <a class="popup-match-name" href="/courts/${game.slug}">${game.name}</a>
+        <a class="popup-match-name" href="/courts/${game.slug}" aria-label="${game.name}">${matchup ? matchupRow(matchup) : game.name}</a>
         ${game.external_link ? `<a class="popup-link" href="${buildExternalLinkHref(game.external_link)}" target="_blank" rel="noopener noreferrer">Get tickets ↗</a>` : ''}
-      </li>`,
-        )
+      </li>`;
+        })
         .join('')}
     </ul>
   `;
