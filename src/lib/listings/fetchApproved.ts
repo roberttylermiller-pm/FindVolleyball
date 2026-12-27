@@ -14,15 +14,24 @@ export async function fetchApprovedListings(): Promise<Listing[]> {
   // already "tomorrow" during a US evening. Lag 12 hours so tonight's
   // match stays on the map until it has finished.
   const today = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  const { data, error } = await supabase
-    .from('listings')
-    .select('*')
-    .eq('status', 'approved')
-    .or(`end_date.is.null,end_date.gte.${today}`);
+  // Supabase returns at most 1,000 rows per request, so page through
+  // them: without this, listings past the cap silently never appear.
+  const PAGE_SIZE = 1000;
+  const listings: Listing[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('listings')
+      .select('*')
+      .eq('status', 'approved')
+      .or(`end_date.is.null,end_date.gte.${today}`)
+      .order('id')
+      .range(from, from + PAGE_SIZE - 1);
 
-  if (error) {
-    throw new Error(`Failed to fetch approved listings: ${error.message}`);
+    if (error) {
+      throw new Error(`Failed to fetch approved listings: ${error.message}`);
+    }
+
+    listings.push(...((data ?? []) as Listing[]));
+    if (!data || data.length < PAGE_SIZE) return listings;
   }
-
-  return (data ?? []) as Listing[];
 }

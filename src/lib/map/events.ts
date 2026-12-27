@@ -25,3 +25,6 @@ export const LISTING_SELECT_EVENT = 'listing-select';
 export interface ListingSelectDetail {
   listingId: string;
 }
+
+// Fired once, when the map has fetched every listing.
+export const LISTINGS_LOADED_EVENT = 'listings-loaded';

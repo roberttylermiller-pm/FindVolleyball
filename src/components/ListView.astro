@@ -202,12 +202,13 @@
       return;
     }
 
-    // Alphabetical rather than the map's draw order — easier to scan a
-    // list of names than to follow whatever order markers happened to
-    // load in.
-    const sorted = [...listings].sort((a, b) =>
-      (a.name ?? `${a.type} listing`).localeCompare(b.name ?? `${b.type} listing`),
-    );
+    // Places to play are alphabetical (easier to scan than map draw
+    // order). Matches to watch follow them, soonest first.
+    const sortKey = (listing: Listing) =>
+      listing.listing_kind === 'game'
+        ? `1 ${listing.start_date} ${listing.days_times[0]?.start_time ?? ''}`
+        : `0 ${listing.name ?? `${listing.type} listing`}`;
+    const sorted = [...listings].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 
     resultsEl.innerHTML = sorted
       .map((listing) => {

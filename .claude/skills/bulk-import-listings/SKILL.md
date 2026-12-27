@@ -51,7 +51,7 @@ The scraping agent's output format has varied between batches — don't assume a
 
 ## Spectator games (`listing_kind: "game"`)
 
-Pro and college matches to watch. One row per match: `name` like "LOVB Los Angeles vs LOVB Houston", `start_date` = `end_date` = match date, `days_times` = one entry with that date's weekday and the venue-local `start_time`, `cost` `paid` unless free entry is stated, `external_link` = ticket page, lat/lng of the arena.
+Pro and college matches to watch. One row per match: `name` like "LOVB Los Angeles vs LOVB Houston", `start_date` = `end_date` = match date, `days_times` = one entry with that date's weekday and the venue-local `start_time`, `cost` `paid` unless free entry is stated, `external_link` = ticket page, lat/lng of the arena, and `address` starting with the venue name (the venue popup reads it from there).
 
 ## Field normalizations (apply silently, no need to ask)
 

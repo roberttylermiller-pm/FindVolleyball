@@ -133,6 +133,38 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
     background: #d3b8f8;
   }
 
+  .listing-popup .popup-matches {
+    max-height: 14rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .listing-popup .popup-matches li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+  }
+
+  .listing-popup .popup-match-when {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: #999;
+  }
+
+  .volleyball-popup .listing-popup .popup-match-name {
+    font-size: 0.82rem;
+    color: #eee;
+  }
+
+  .listing-popup .popup-matches .popup-link {
+    margin: 0;
+  }
+
   .listing-popup .popup-decayed-notice {
     margin-bottom: 0.4rem;
     padding: 0.35rem 0.5rem;
@@ -326,9 +358,10 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
   import { fetchApprovedListings } from '../lib/listings/fetchApproved';
   import { LISTING_FILTERS_EVENT, defaultListingFilters, listingMatchesFilters } from '../lib/listings/filters';
   import type { ListingFilters } from '../lib/listings/filters';
-  import { MAP_PAN_TO_EVENT, LISTING_RESULTS_EVENT, LISTING_SELECT_EVENT } from '../lib/map/events';
+  import { MAP_PAN_TO_EVENT, LISTING_RESULTS_EVENT, LISTING_SELECT_EVENT, LISTINGS_LOADED_EVENT } from '../lib/map/events';
   import type { MapPanToDetail, ListingSelectDetail } from '../lib/map/events';
   import { buildListingPopupContent } from '../lib/listings/popup';
+  import { buildVenuePopupContent } from '../lib/listings/venuePopup';
   import type { Listing } from '../types/listing';
 
   // Default zoom control sits top-left, the same corner as the search/
@@ -432,8 +465,14 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
   function renderMarkers(filters: ListingFilters) {
     clusterGroup.clearLayers();
     markersById.clear();
+    const gamesByVenue = new globalThis.Map<string, Listing[]>();
     for (const listing of allListings) {
       if (!listingMatchesFilters(listing, filters)) continue;
+      if (listing.listing_kind === 'game') {
+        const venue = `${listing.lat},${listing.lng}`;
+        gamesByVenue.set(venue, [...(gamesByVenue.get(venue) ?? []), listing]);
+        continue;
+      }
       const marker = L.marker([listing.lat, listing.lng], {
         icon: createVolleyballIcon(listing.type, listing.listing_kind),
         opacity: listing.decayed ? 0.5 : 1,
@@ -443,6 +482,16 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
       marker.bindPopup(buildListingPopupContent(listing), { className: 'volleyball-popup', maxWidth: 260, autoPan: false });
       clusterGroup.addLayer(marker);
       markersById.set(listing.id, marker);
+    }
+
+    for (const games of gamesByVenue.values()) {
+      games.sort((a, b) => (a.start_date ?? '').localeCompare(b.start_date ?? ''));
+      const [next] = games;
+      const marker = L.marker([next.lat, next.lng], { icon: createVolleyballIcon(next.type, next.listing_kind) });
+      const content = games.length === 1 ? buildListingPopupContent(next) : buildVenuePopupContent(games);
+      marker.bindPopup(content, { className: 'volleyball-popup', maxWidth: 260, autoPan: false });
+      clusterGroup.addLayer(marker);
+      for (const game of games) markersById.set(game.id, marker);
     }
   }
 
@@ -609,6 +658,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 
   try {
     allListings = await fetchApprovedListings();
+    window.dispatchEvent(new CustomEvent(LISTINGS_LOADED_EVENT, { detail: allListings }));
     renderMarkers(currentFilters);
     updateListResults();
   } catch (err) {
