@@ -107,6 +107,33 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
     font-weight: 700;
   }
 
+  /* The popupopen handler caps the content's height to what fits between
+     the search controls and the pin; past that it scrolls. */
+  .volleyball-popup .leaflet-popup-content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  /* An arena popup shrinks its match list instead, so the venue name and
+     address stay put and there's only one thing to scroll. */
+  .listing-popup.popup-venue {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .popup-venue > :not(.popup-matches) {
+    flex-shrink: 0;
+  }
+
+  /* Too little room: drop the decorative logo so a match still shows. */
+  .popup-compact .popup-wordmark,
+  .popup-compact .popup-venue .popup-meta {
+    display: none;
+  }
+
   /* Icon-only kind differences on the map markers (🏐/🏆/🏟️) aren't
      obvious to everyone, so the popup spells it out in words too. */
   .listing-popup .popup-kind-badge {
@@ -134,6 +161,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
   }
 
   .listing-popup .popup-matches {
+    min-height: 5rem;
     max-height: 14rem;
     margin: 0.5rem 0 0;
     padding: 0;
@@ -470,9 +498,19 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
   // permission is denied/unavailable/slow — no fallback UI needed
   // since the map is already usable at that default the instant it
   // loads, geolocation only ever improves on it from there.
+  // A location fix can take several seconds. Once someone has started
+  // using the map, jumping to them would yank it away and close whatever
+  // they just opened.
+  let userHasTakenOver = false;
+  function markUserTookOver() {
+    userHasTakenOver = true;
+  }
+  map.getContainer().addEventListener('pointerdown', markUserTookOver);
+
   if (!isRestoringState && 'geolocation' in navigator) {
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (userHasTakenOver) return;
         // animate: false — an animated pan here left Leaflet.markercluster's
         // rendering stuck with no visible icons at the destination on some
         // mobile devices (reported: LA default view shows pins, pans to the
@@ -507,6 +545,13 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
   // instead of just picking one to show, so every listing stays reachable
   // — no de-dup or coordinate-nudging needed on our end.
   const clusterGroup = L.markerClusterGroup({ spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true });
+  // On phones, markercluster drops a marker the moment it leaves the
+  // visible map, which also closes its popup. Panning a tall popup into
+  // view can push its own pin off the bottom, so keep the same one-screen
+  // margin the plugin already uses on desktop. It has no option for this.
+  Object.assign(clusterGroup, {
+    _getExpandedVisibleBounds: () => map.getBounds().pad(1),
+  });
   map.addLayer(clusterGroup);
 
   let allListings: Listing[] = [];
@@ -616,6 +661,9 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
   // the .map-controls overlay it doesn't know about (ROB-117) — avoids
   // the conflict entirely instead of trying to out-time it.
   const POPUP_PADDING = 12;
+  const PIN_RADIUS = 19;
+  // Below this a popup is too cramped to use, so let it overlap instead.
+  const POPUP_MIN_CONTENT_HEIGHT = 150;
 
   // Clicking a marker that's part of a cluster (zoomToBoundsOnClick) or
   // a tight group that needs to spiderfy zooms/spreads the map BEFORE
@@ -635,11 +683,31 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
     function applyCorrection() {
       const popupEl = event.popup.getElement();
       const controls = document.querySelector('.map-controls');
-      if (!popupEl) return;
+      const content = popupEl?.querySelector<HTMLElement>('.leaflet-popup-content');
+      const anchor = event.popup.getLatLng();
+      if (!popupEl || !content || !anchor) return;
 
-      const popupRect = popupEl.getBoundingClientRect();
       const mapRect = map.getContainer().getBoundingClientRect();
       const topBound = controls ? Math.max(mapRect.top, controls.getBoundingClientRect().bottom) : mapRect.top;
+      const pinBottom = mapRect.top + map.latLngToContainerPoint(anchor).y + PIN_RADIUS;
+
+      // Shrink a popup that can't fit along with its pin.
+      const availableHeight = mapRect.bottom - topBound - 2 * POPUP_PADDING;
+      function overflowingBy(): number {
+        const rect = popupEl!.getBoundingClientRect();
+        return Math.max(rect.bottom, pinBottom) - rect.top - availableHeight;
+      }
+
+      content.style.maxHeight = '';
+      popupEl.classList.remove('popup-compact');
+      if (overflowingBy() > 0) popupEl.classList.add('popup-compact');
+      const excess = overflowingBy();
+      if (excess > 0) {
+        content.style.maxHeight = `${Math.max(POPUP_MIN_CONTENT_HEIGHT, content.offsetHeight - excess)}px`;
+      }
+
+      const popupRect = popupEl.getBoundingClientRect();
+      const lowestPoint = Math.max(popupRect.bottom, pinBottom);
 
       // panBy's sign convention, confirmed empirically: a negative
       // component moves page content down/right; positive moves it
@@ -647,8 +715,8 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
       let dy = 0;
       if (popupRect.top < topBound) {
         dy = -(topBound - popupRect.top + POPUP_PADDING);
-      } else if (popupRect.bottom > mapRect.bottom) {
-        dy = popupRect.bottom - mapRect.bottom + POPUP_PADDING;
+      } else if (lowestPoint > mapRect.bottom) {
+        dy = lowestPoint - mapRect.bottom + POPUP_PADDING;
       }
 
       let dx = 0;
@@ -691,6 +759,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 
   window.addEventListener(MAP_PAN_TO_EVENT, (event) => {
     const { boundingBox } = (event as CustomEvent<MapPanToDetail>).detail;
+    markUserTookOver();
     const [south, north, west, east] = boundingBox;
     map.fitBounds([
       [south, west],
@@ -702,6 +771,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
     const { listingId } = (event as CustomEvent<ListingSelectDetail>).detail;
     const marker = markersById.get(listingId);
     if (!marker) return;
+    markUserTookOver();
     // zoomToShowLayer handles the case where the marker is currently
     // balled up in a cluster — same zoom/spiderfy-then-settle dance the
     // popupopen correction above already waits out, just driven from a

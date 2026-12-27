@@ -16,7 +16,7 @@ export function buildVenuePopupContent(games: Listing[]): HTMLElement {
   const home = findMatchup(next.name);
 
   const container = document.createElement('div');
-  container.className = 'listing-popup';
+  container.className = 'listing-popup popup-venue';
   container.innerHTML = `
     ${home ? wordmarkBanner(home) : ''}
     <div class="popup-title-row">
