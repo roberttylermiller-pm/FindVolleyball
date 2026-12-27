@@ -21,5 +21,9 @@ const LINK_LABEL_BY_KIND: Record<string, string> = {
 };
 
 export function getExternalLinkLabel(value: string, listingKind: string = 'recurring'): string {
-  return isEmailAddress(value) ? value : LINK_LABEL_BY_KIND[listingKind] ?? 'View this meetup';
+  if (isEmailAddress(value)) return value;
+  // Some matches only have the team's schedule page, and may be free to
+  // attend, so don't promise tickets there.
+  if (listingKind === 'game' && value.includes('/schedule')) return 'View schedule';
+  return LINK_LABEL_BY_KIND[listingKind] ?? 'View this meetup';
 }

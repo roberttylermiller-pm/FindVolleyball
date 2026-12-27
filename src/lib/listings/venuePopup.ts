@@ -1,7 +1,7 @@
 import { formatSchedule } from './schedule';
 import { findMatchup, matchupRow, wordmarkBanner } from './teamLogos';
 import { buildMapsHref } from './address';
-import { buildExternalLinkHref } from './externalLink';
+import { buildExternalLinkHref, getExternalLinkLabel } from './externalLink';
 import { logExternalLinkClick } from '../analytics/logExternalLinkClick';
 import type { Listing } from '../../types/listing';
 
@@ -32,7 +32,7 @@ export function buildVenuePopupContent(games: Listing[]): HTMLElement {
           return `<li data-id="${game.id}">
         <span class="popup-match-when">${formatSchedule(game)}</span>
         <a class="popup-match-name" href="/courts/${game.slug}" aria-label="${game.name}">${matchup ? matchupRow(matchup) : game.name}</a>
-        ${game.external_link ? `<a class="popup-link" href="${buildExternalLinkHref(game.external_link)}" target="_blank" rel="noopener noreferrer">Get tickets ↗</a>` : ''}
+        ${game.external_link ? `<a class="popup-link" href="${buildExternalLinkHref(game.external_link)}" target="_blank" rel="noopener noreferrer">${getExternalLinkLabel(game.external_link, 'game')} ↗</a>` : ''}
       </li>`;
         })
         .join('')}
