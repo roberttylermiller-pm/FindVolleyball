@@ -17,13 +17,16 @@ export function buildExternalLinkHref(value: string): string {
 const LINK_LABEL_BY_KIND: Record<string, string> = {
   tournament: 'View this tournament',
   league: 'View this league',
-  game: 'Get tickets',
 };
+
+// Ticketmaster, SeatGeek, "tickets." subdomains and ticket landing pages all
+// say so in the URL. The others are ticket sellers that don't.
+const TICKET_LINK = /ticket|evenue\.net|targetcenter\.com\/events/i;
 
 export function getExternalLinkLabel(value: string, listingKind: string = 'recurring'): string {
   if (isEmailAddress(value)) return value;
-  // Some matches only have the team's schedule page, and may be free to
-  // attend, so don't promise tickets there.
-  if (listingKind === 'game' && value.includes('/schedule')) return 'View schedule';
+  // Only promise tickets when the link clearly sells them. Team and schedule
+  // pages may be for free matches.
+  if (listingKind === 'game') return TICKET_LINK.test(value) ? 'Get tickets' : 'View schedule';
   return LINK_LABEL_BY_KIND[listingKind] ?? 'View this meetup';
 }
