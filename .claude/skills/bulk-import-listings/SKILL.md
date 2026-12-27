@@ -53,6 +53,8 @@ The scraping agent's output format has varied between batches — don't assume a
 
 Pro and college matches to watch. One row per match: `name` like "LOVB Los Angeles vs LOVB Houston", `start_date` = `end_date` = match date, `days_times` = one entry with that date's weekday and the venue-local `start_time`, `cost` `paid` unless free entry is stated, `external_link` = ticket page, lat/lng of the arena, and `address` starting with the venue name (the venue popup reads it from there).
 
+Schedule sources: https://www.lovb.com/schedule, https://mlvb.com/all-teams-schedule, and each school's `/sports/mens-volleyball/schedule` page. Read them in the built-in browser. LOVB and MLV show times in the viewer's timezone, so convert to venue-local. Pro match names are "Home vs Away" using the exact team names in `src/lib/listings/teamLogos.ts`, which is how logos are matched.
+
 ## Field normalizations (apply silently, no need to ask)
 
 - `type: "sand"` → our schema's surface enum is `indoor | grass | beach`; map `sand` to `beach`.
