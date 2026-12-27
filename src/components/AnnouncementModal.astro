@@ -119,7 +119,7 @@
     localStorage.setItem(STORAGE_KEY, 'true');
     if (dialog.returnValue !== 'show') return;
 
-    // Narrow the Kind chips to Spectate only, as if the visitor had.
+    // Pick only the Spectate chip, as if the visitor had.
     const chips = [...document.querySelectorAll<HTMLInputElement>('.filters input[name="kind"]')];
     for (const chip of chips) chip.checked = chip.value === 'game';
     chips[0]?.dispatchEvent(new Event('change', { bubbles: true }));

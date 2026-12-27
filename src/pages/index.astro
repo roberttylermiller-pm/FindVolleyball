@@ -39,6 +39,7 @@ import Toast from '../components/Toast.astro';
             <circle cx="7" cy="18" r="2" fill="currentColor" stroke="none"></circle>
           </svg>
           <span class="toggle-label">Filters</span>
+          <span id="filters-count" class="filters-count" hidden></span>
         </button>
         <button id="list-toggle" type="button" class="list-toggle" aria-expanded="false" aria-controls="list-panel">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -161,6 +162,35 @@ import Toast from '../components/Toast.astro';
     background: var(--color-accent);
   }
 
+  /* How many picks are narrowing the map, visible with the panel closed. */
+  .filters-count {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.4rem;
+    min-width: 1.1rem;
+    padding: 0 0.25rem;
+    font-size: 0.65rem;
+    line-height: 1.1rem;
+    text-align: center;
+    color: white;
+    background: var(--color-accent);
+    border-radius: 999px;
+  }
+
+  .filters-count[hidden] {
+    display: none;
+  }
+
+  .filters-toggle {
+    position: relative;
+  }
+
+  .filters-toggle[aria-expanded="true"] .filters-count {
+    color: var(--color-accent);
+    background: white;
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+
   /* The single unified bar (ROB-158) — search input/button, a divider,
      then Filters and List all inside one continuous white pill instead
      of search having its own box next to a separately-styled pair of
@@ -217,6 +247,7 @@ import Toast from '../components/Toast.astro';
 </style>
 
 <script>
+  import { LISTING_FILTERS_EVENT, type ListingFilters } from '../lib/listings/filters';
   import { LISTING_RESULTS_EVENT } from '../lib/map/events';
   import { logUsageEvent } from '../lib/analytics/logUsageEvent';
 
@@ -228,6 +259,16 @@ import Toast from '../components/Toast.astro';
   // button would also wipe out its icon <svg>, so the swappable "List"/
   // "Map" text lives in its own child element instead.
   const listLabel = listToggle?.querySelector<HTMLSpanElement>('.toggle-label');
+
+  const filtersCount = document.querySelector<HTMLSpanElement>('#filters-count');
+  window.addEventListener(LISTING_FILTERS_EVENT, (event) => {
+    const { types, costs, days, kinds, levels, leagues } = (event as CustomEvent<ListingFilters>).detail;
+    // Days count once: they're one choice, "when".
+    const count = [types, costs, kinds, levels, leagues].reduce((sum, set) => sum + set.size, days.size ? 1 : 0);
+    if (!filtersCount) return;
+    filtersCount.textContent = String(count);
+    filtersCount.hidden = count === 0;
+  });
 
   function collapseList() {
     listPanel?.classList.remove('expanded');

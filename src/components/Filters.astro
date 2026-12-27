@@ -1,83 +1,147 @@
 <div class="filters">
-  <fieldset>
-    <legend>Type</legend>
-    <label class="chip"><input type="checkbox" name="type" value="indoor" checked /><span>Indoor</span></label>
-    <label class="chip"><input type="checkbox" name="type" value="grass" checked /><span>Grass</span></label>
-    <label class="chip"><input type="checkbox" name="type" value="beach" checked /><span>Sand</span></label>
+  <fieldset class="row ">
+    <legend>Show</legend>
+    <span class="row-label" aria-hidden="true">Show</span>
+    <div class="row-chips">
+      <label class="chip"><input type="checkbox" name="kind" value="recurring" autocomplete="off" /><span>Meetup</span></label>
+      <label class="chip"><input type="checkbox" name="kind" value="tournament" autocomplete="off" /><span>Tournament</span></label>
+      <label class="chip"><input type="checkbox" name="kind" value="league" autocomplete="off" /><span>League</span></label>
+      <label class="chip"><input type="checkbox" name="kind" value="game" autocomplete="off" /><span>Spectate</span></label>
+    </div>
   </fieldset>
-  <div class="filters-divider"></div>
-  <fieldset>
+  <!-- Branches out of the Spectate chip. -->
+  <div class="branch" data-branch="spectate" hidden>
+    <fieldset class="row ">
+      <legend>Level</legend>
+      <span class="row-label" aria-hidden="true">Level</span>
+      <div class="row-chips">
+        <label class="chip"><input type="checkbox" name="level" value="pro" autocomplete="off" /><span>Pro</span></label>
+        <label class="chip"><input type="checkbox" name="level" value="college" autocomplete="off" /><span>College</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="row " data-branch="pro" hidden>
+      <legend>League</legend>
+      <span class="row-label" aria-hidden="true">League</span>
+      <div class="row-chips">
+        <label class="chip"><input type="checkbox" name="league" value="lovb" autocomplete="off" /><span>LOVB</span></label>
+        <label class="chip"><input type="checkbox" name="league" value="mlv" autocomplete="off" /><span>MLV</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <fieldset class="row " data-play-only>
+    <legend>Court</legend>
+    <span class="row-label" aria-hidden="true">Court</span>
+    <div class="row-chips">
+      <label class="chip"><input type="checkbox" name="type" value="indoor" autocomplete="off" /><span>Indoor</span></label>
+      <label class="chip"><input type="checkbox" name="type" value="grass" autocomplete="off" /><span>Grass</span></label>
+      <label class="chip"><input type="checkbox" name="type" value="beach" autocomplete="off" /><span>Sand</span></label>
+    </div>
+  </fieldset>
+  <fieldset class="row " data-play-only>
     <legend>Cost</legend>
-    <label class="chip"><input type="checkbox" name="cost" value="free" checked /><span>Free</span></label>
-    <label class="chip"><input type="checkbox" name="cost" value="paid" checked /><span>Paid</span></label>
+    <span class="row-label" aria-hidden="true">Cost</span>
+    <div class="row-chips">
+      <label class="chip"><input type="checkbox" name="cost" value="free" autocomplete="off" /><span>Free</span></label>
+      <label class="chip"><input type="checkbox" name="cost" value="paid" autocomplete="off" /><span>Paid</span></label>
+    </div>
   </fieldset>
-  <div class="filters-divider"></div>
-  <fieldset>
-    <legend>Kind</legend>
-    <label class="chip"><input type="checkbox" name="kind" value="recurring" checked /><span>Meetup</span></label>
-    <label class="chip"><input type="checkbox" name="kind" value="tournament" checked /><span>Tournament</span></label>
-    <label class="chip"><input type="checkbox" name="kind" value="league" checked /><span>League</span></label>
-    <label class="chip"><input type="checkbox" name="kind" value="game" checked /><span>Spectate</span></label>
+  <div class="row">
+    <span class="row-label" aria-hidden="true">When</span>
+    <div class="row-chips">
+      <button type="button" class="days-toggle" aria-expanded="false" aria-controls="filters-days">Any day</button>
+    </div>
+  </div>
+  <fieldset class="row days" id="filters-days" hidden>
+    <legend>Days</legend>
+    <span class="row-label" aria-hidden="true">Days</span>
+    <div class="row-chips">
+      <label class="chip"><input type="checkbox" name="day" value="sun" autocomplete="off" /><span>Sun</span></label>
+      <label class="chip"><input type="checkbox" name="day" value="mon" autocomplete="off" /><span>Mon</span></label>
+      <label class="chip"><input type="checkbox" name="day" value="tue" autocomplete="off" /><span>Tue</span></label>
+      <label class="chip"><input type="checkbox" name="day" value="wed" autocomplete="off" /><span>Wed</span></label>
+      <label class="chip"><input type="checkbox" name="day" value="thu" autocomplete="off" /><span>Thu</span></label>
+      <label class="chip"><input type="checkbox" name="day" value="fri" autocomplete="off" /><span>Fri</span></label>
+      <label class="chip"><input type="checkbox" name="day" value="sat" autocomplete="off" /><span>Sat</span></label>
+    </div>
   </fieldset>
-  <div class="filters-divider"></div>
-  <fieldset>
-    <legend>Day</legend>
-    <label class="chip"><input type="checkbox" name="day" value="sun" checked /><span>Sun</span></label>
-    <label class="chip"><input type="checkbox" name="day" value="mon" checked /><span>Mon</span></label>
-    <label class="chip"><input type="checkbox" name="day" value="tue" checked /><span>Tue</span></label>
-    <label class="chip"><input type="checkbox" name="day" value="wed" checked /><span>Wed</span></label>
-    <label class="chip"><input type="checkbox" name="day" value="thu" checked /><span>Thu</span></label>
-    <label class="chip"><input type="checkbox" name="day" value="fri" checked /><span>Fri</span></label>
-    <label class="chip"><input type="checkbox" name="day" value="sat" checked /><span>Sat</span></label>
-  </fieldset>
-  <div class="filters-divider"></div>
-  <button type="button" id="filters-clear-all" class="clear-all">Clear all</button>
+  <button type="button" id="filters-clear-all" class="clear-all" hidden>Reset filters</button>
 </div>
 
 <style>
   .filters {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.6rem;
-    max-width: 22rem;
-    padding: 0.5rem 0.65rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 24rem;
+    padding: 0.65rem 0.75rem;
     background: #1a1a1a;
     border-radius: var(--radius-sharp);
     box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
 
+    /* Beats the display:flex on the rows and branch. */
+    [hidden] {
+      display: none !important;
+    }
+
     fieldset {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.35rem;
       margin: 0;
       padding: 0;
       border: none;
+      min-width: 0;
+    }
 
-      legend {
-        /* Visually hidden but still announced by screen readers — the
-           chip labels (Indoor/Grass/Sand) are self-explanatory without
-           a "Type:" prefix, and dropping it keeps the panel compact. */
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
+    /* Screen readers get the legend; sighted users get .row-label, which
+       (unlike a legend) can sit in the same flex row as the chips. */
+    legend {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .row-label {
+      flex: 0 0 3.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+    }
+
+    .row-chips {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .branch {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-left: 0.2rem;
+      padding: 0.15rem 0 0.15rem 0.6rem;
+      border-left: 2px solid var(--color-accent);
+
+      .row-label {
+        flex-basis: 2.6rem;
       }
     }
 
-    .filters-divider {
-      width: 1px;
-      height: 1.1rem;
-      background: rgb(255 255 255 / 15%);
-    }
-
-    .chip {
+    .chip,
+    .days-toggle {
       position: relative;
       display: inline-flex;
       align-items: center;
-      padding: 0.3rem 0.65rem;
+      justify-content: center;
+      padding: 0.3rem 0.55rem;
       font-family: var(--font-mono);
       font-size: 0.68rem;
       font-weight: 500;
@@ -85,6 +149,7 @@
       letter-spacing: 0.04em;
       color: #ccc;
       background: rgb(255 255 255 / 8%);
+      border: none;
       border-radius: 999px;
       cursor: pointer;
       user-select: none;
@@ -97,14 +162,52 @@
         opacity: 0;
       }
 
-      &:has(input:checked) {
+      &:hover {
+        background: rgb(255 255 255 / 16%);
+      }
+
+      &:has(input:checked),
+      &.active {
         color: white;
         background: var(--color-accent);
+      }
+
+      &:has(input:focus-visible),
+      &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 1px;
+      }
+    }
+
+    .days-toggle::after {
+      content: '\25BE';
+      margin-left: 0.4rem;
+    }
+
+    .days-toggle[aria-expanded='true']::after {
+      content: '\25B4';
+    }
+
+    /* All seven on one line, so no legend-width label column here. */
+    .days {
+      .row-label {
+        display: none;
+      }
+
+      .row-chips {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.25rem;
+      }
+
+      .chip {
+        padding: 0.3rem 0;
       }
     }
 
     .clear-all {
-      padding: 0.3rem 0.5rem;
+      align-self: flex-end;
+      padding: 0.1rem 0;
       font-family: var(--font-mono);
       font-size: 0.68rem;
       font-weight: 500;
@@ -114,7 +217,6 @@
       background: none;
       border: none;
       cursor: pointer;
-      white-space: nowrap;
       transition: color 0.15s;
     }
 
@@ -123,20 +225,32 @@
     }
   }
 
-  /* Phones: one filter group per row. Left to wrap freely, the chips
-     broke mid-group and left dividers dangling at line ends. */
+  /* Phones: tighter, so the four Show chips stay on one line. */
   @media (max-width: 480px) {
     .filters {
-      max-width: none;
+      width: 100%;
+      padding-inline: 0.6rem;
 
-      .filters-divider {
-        flex-basis: 100%;
-        height: 0;
-        background: none;
+      .row {
+        gap: 0.35rem;
       }
 
-      .chip {
-        padding: 0.3rem 0.5rem;
+      .row-label {
+        flex-basis: 2.7rem;
+      }
+
+      .row-chips {
+        gap: 0.25rem;
+      }
+
+      .chip,
+      .days-toggle {
+        padding-inline: 0.45rem;
+        letter-spacing: 0;
+      }
+
+      .days .chip {
+        padding-inline: 0;
       }
     }
   }
@@ -147,62 +261,71 @@
   import type { ListingFilters } from '../lib/listings/filters';
 
   const container = document.querySelector<HTMLDivElement>('.filters');
+  const daysToggle = container?.querySelector<HTMLButtonElement>('.days-toggle');
+  const daysRow = container?.querySelector<HTMLFieldSetElement>('.days');
+  const resetButton = container?.querySelector<HTMLButtonElement>('#filters-clear-all');
 
-  function readFilters(scope: HTMLDivElement): ListingFilters {
-    const types = Array.from(scope.querySelectorAll<HTMLInputElement>('input[name="type"]:checked')).map(
-      (el) => el.value,
-    );
-    const costs = Array.from(scope.querySelectorAll<HTMLInputElement>('input[name="cost"]:checked')).map(
-      (el) => el.value,
-    );
-    const days = Array.from(scope.querySelectorAll<HTMLInputElement>('input[name="day"]:checked')).map(
-      (el) => el.value,
-    );
-    const kinds = Array.from(scope.querySelectorAll<HTMLInputElement>('input[name="kind"]:checked')).map(
-      (el) => el.value,
-    );
-    return {
-      types: new Set(types) as ListingFilters['types'],
-      costs: new Set(costs) as ListingFilters['costs'],
-      days: new Set(days) as ListingFilters['days'],
-      kinds: new Set(kinds) as ListingFilters['kinds'],
-    };
-  }
+  const inputs = (name: string) =>
+    Array.from(container?.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`) ?? []);
+  const picked = (name: string) => inputs(name).filter((input) => input.checked);
+  const values = <T,>(name: string) => new Set(picked(name).map((input) => input.value)) as Set<T>;
+  const uncheck = (name: string) => inputs(name).forEach((input) => (input.checked = false));
+  const show = (selector: string, visible: boolean) =>
+    container?.querySelectorAll<HTMLElement>(selector).forEach((el) => (el.hidden = !visible));
 
-  // ROB-159 — generalizes an earlier Kind-only-fills-Type special case:
-  // picking a value in any one category while another category has
-  // nothing checked would otherwise silently show zero results (e.g.
-  // Type + Kind + Day all set but Cost left empty from a prior Clear
-  // all). Whenever a checkbox is checked, every *other* category that's
-  // currently fully empty gets auto-selected in full — same "never let
-  // an empty category zero out the results" intent, just symmetric
-  // across all four groups instead of one hardcoded pair.
-  const FILTER_CATEGORIES = ['type', 'cost', 'kind', 'day'];
+  // Keeps the panel showing only what applies to the current picks. A choice
+  // that gets hidden is also cleared, so nothing filters invisibly.
+  function sync() {
+    const kinds = picked('kind').map((input) => input.value);
+    const spectating = kinds.includes('game');
+    const onlySpectating = spectating && kinds.length === 1;
 
-  container?.addEventListener('change', (event) => {
-    const target = event.target as HTMLInputElement;
-    if (target.checked) {
-      for (const category of FILTER_CATEGORIES) {
-        if (category === target.name) continue;
-        const inputs = container.querySelectorAll<HTMLInputElement>(`input[name="${category}"]`);
-        const noneSelected = Array.from(inputs).every((input) => !input.checked);
-        if (noneSelected) {
-          inputs.forEach((input) => {
-            input.checked = true;
-          });
-        }
-      }
+    show('[data-branch="spectate"]', spectating);
+    if (!spectating) uncheck('level');
+
+    const pro = picked('level').some((input) => input.value === 'pro');
+    show('[data-branch="pro"]', pro);
+    if (!pro) uncheck('league');
+
+    // Court and cost don't tell matches apart.
+    show('[data-play-only]', !onlySpectating);
+    if (onlySpectating) {
+      uncheck('type');
+      uncheck('cost');
     }
 
-    window.dispatchEvent(new CustomEvent<ListingFilters>(LISTING_FILTERS_EVENT, { detail: readFilters(container) }));
+    const days = picked('day').map((input) => input.parentElement?.textContent?.trim());
+    if (daysToggle) {
+      daysToggle.textContent = days.length === 0 ? 'Any day' : days.length > 3 ? `${days.length} days` : days.join(', ');
+      daysToggle.classList.toggle('active', days.length > 0);
+    }
+
+    if (resetButton) resetButton.hidden = !container?.querySelector('input:checked');
+  }
+
+  function apply() {
+    sync();
+    const detail: ListingFilters = {
+      types: values('type'),
+      costs: values('cost'),
+      days: values('day'),
+      kinds: values('kind'),
+      levels: values('level'),
+      leagues: values('league'),
+    };
+    window.dispatchEvent(new CustomEvent<ListingFilters>(LISTING_FILTERS_EVENT, { detail }));
+  }
+
+  container?.addEventListener('change', apply);
+
+  daysToggle?.addEventListener('click', () => {
+    if (!daysRow) return;
+    daysRow.hidden = !daysRow.hidden;
+    daysToggle.setAttribute('aria-expanded', String(!daysRow.hidden));
   });
 
-  const clearAllButton = document.querySelector<HTMLButtonElement>('#filters-clear-all');
-  clearAllButton?.addEventListener('click', () => {
-    if (!container) return;
-    container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((input) => {
-      input.checked = false;
-    });
-    window.dispatchEvent(new CustomEvent<ListingFilters>(LISTING_FILTERS_EVENT, { detail: readFilters(container) }));
+  resetButton?.addEventListener('click', () => {
+    container?.querySelectorAll<HTMLInputElement>('input').forEach((input) => (input.checked = false));
+    apply();
   });
 </script>

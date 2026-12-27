@@ -3,7 +3,10 @@
 // matches and the All-Star match have none and keep the text layout.
 const BASE = 'https://www.lovb.com/api/media/file/';
 
+export type League = 'lovb' | 'mlv';
+
 interface Team {
+  league: League;
   short: string;
   mark: string;
   // Only LOVB publishes wordmarks.
@@ -11,6 +14,7 @@ interface Team {
 }
 
 const team = (short: string, mark: string, wordmark: string): Team => ({
+  league: 'lovb',
   short,
   mark: `${BASE}${mark}?prefix=media`,
   wordmark: `${BASE}${wordmark}?prefix=media`,
@@ -18,6 +22,7 @@ const team = (short: string, mark: string, wordmark: string): Team => ({
 
 // MLV logos are imgproxy URLs: a signature, then the base64 source path.
 const mlv = (short: string, signature: string, file: string): Team => ({
+  league: 'mlv',
   short,
   mark: `https://mlvb.com/imgproxy/${signature}/rs:fit:768:0:0/g:ce/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL3Byb3ZvbGxleWJhbGwtcHJvZC91cGxvYWQvMjAyNi8x${file}.png`,
   wordmark: null,
@@ -58,6 +63,12 @@ export interface Matchup {
 export function findMatchup(name: string | null): Matchup | null {
   const [home, away] = (name ?? '').split(' vs ').map((side) => TEAMS[side]);
   return home && away ? { home, away } : null;
+}
+
+// Which pro league a match belongs to, or null for college. The all-star
+// match has no teams, only the league's name.
+export function leagueOf(name: string | null): League | null {
+  return findMatchup(name)?.home.league ?? (/\bLOVB\b/.test(name ?? '') ? 'lovb' : null);
 }
 
 const logo = (side: Team) => `<img src="${side.mark}" alt="" loading="lazy" />`;
